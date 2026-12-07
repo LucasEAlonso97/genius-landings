@@ -14,6 +14,22 @@ function api_get(string $url): array {
     return json_decode($response, true) ?? [];
 }
 
+
+function api_post(string $url,array $reqbody):array{
+    $context = stream_context_create([
+        'http' => [
+            'method'  => 'POST',
+            'header'  => "Content-Type: application/json\r\nAccept: application/json\r\n",
+            'content' => json_encode($reqbody),
+            'timeout' => 3,
+        ],
+    ]);
+
+    $response = @file_get_contents($url, false, $context);
+    if ($response === false) return [];
+    return json_decode($response, true) ?? [];
+}
+
 function get_campaigns(?string $client = null): array {
     $url = BUDGET_MANAGER_URL . '/api/campaigns';
     if ($client) $url .= '?client=' . urlencode($client);
@@ -29,3 +45,17 @@ function get_landings(?string $client = null): array {
 function get_leads(int $landing_id): array {
     return api_get(LANDING_CRM_URL . '/api/landings/' . $landing_id . '/leads');
 }
+/*
+function create_lead(int $landing_id, array $lead): array {
+    $payload = [
+        'landingId' => $landing_id,
+        'name'      => $lead['name'],
+        'email'     => $lead['email'],
+        'phone'     => $lead['phone'],
+        'message'   => $lead['message'] ?? null,
+    ];
+
+    $url = LANDING_CRM_URL . '/api/landings/' . $landing_id . '/leads';
+    return api_post($url, $payload);
+}
+*/

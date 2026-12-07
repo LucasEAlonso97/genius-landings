@@ -7,12 +7,15 @@ require_once 'api.php';
 
 $cliente  = $_GET['cliente'] ?? '';
 $landings = $cliente ? get_landings($cliente) : [];
-$leads_by_landing = [];
+$leads_by_landing = []; // conteo de leads por landing
 
 // TODO GL-F09: cargar conteo de leads por landing desde el Landing CRM
-// foreach ($landings as $l) {
-//     $leads_by_landing[$l['id']] = count(get_leads($l['id']));
-// }
+
+// Se realiza el conteo total de leads por landing id, de manera que se muestra dicha cifra en la tabla del panel de administracion de landings
+// de Genuis-Admin
+foreach ($landings as $l) {
+  $leads_by_landing[$l['id']] = count(get_leads($l['id']));
+}
 
 $mensaje = '';
 
