@@ -51,8 +51,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const feedbackEl = document.getElementById('formFeedback');
   const submitBtn = document.getElementById('submitBtn');
 
-  // Cambiar este ID cuando Backend confirme el ID definitivo de Mundial 2026
-  const LANDING_ID = 1;
+  
+  const LANDING_ID = 5;
 
   if (leadForm) {
     leadForm.addEventListener('submit', async (e) => {
