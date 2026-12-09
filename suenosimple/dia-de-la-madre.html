@@ -171,6 +171,8 @@
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <div class="proto-bar" role="note"><b>PROTOTIPO TÉCNICO.</b> Diseño, copy, precios e imágenes son de relleno. Agregá <code>?debug=1</code> a la URL para ver el panel de depuración.</div>
 
+<!--VISTA DE LA LANDING PAGE DEL DIA DE LA MADRE-->
+
 <div id="view-landing">
   <header class="top">
     <div class="wrap top-in">
@@ -349,6 +351,8 @@
   <div class="sticky-cta"><a class="btn btn-primary btn-block" href="#registro" id="cta-sticky">Quiero recibir la oferta</a></div>
 </div>
 
+<!--VISTA DE PAGINA DE COMPRA-->
+
 <div class="view-compra" id="view-compra" hidden="">
   <div class="wrap">
     <div class="card compra-card">
@@ -373,9 +377,9 @@
   var CONFIG = {
     SITE_URL: 'index.html',
     CRM_API: 'http://localhost:3000',
-    LEADS_PATH: '/api/landings/1/leads',
+    LEADS_PATH: '/api/landings/5/leads',
     TRACK_PATH: '',
-    LANDING_ID: 1,
+    LANDING_ID: 5,
     WHATSAPP: '5491100000000',
     TIMEOUT_MS: 8000,
     CUOTAS: 12,
@@ -549,7 +553,7 @@
       $('#success-box').classList.add('show');
     }).catch(function(e){
       var detail = e.name === 'AbortError' ? 'El servidor tardó demasiado en responder.' :
-                   (e.status ? 'El servidor respondió con un error (' + e.status + ').' : 'No se pudo conectar con Landing CRM.');
+        (e.status ? 'El servidor respondió con un error (' + e.status + ').' : 'No se pudo conectar con Landing CRM.');
       showStatus('err', 'No pudimos registrar tus datos. ' + detail + ' Probá de nuevo en unos instantes.');
       track('lead_failed', { reason:e.name + ':' + (e.status || e.message) });
     }).then(function(){
