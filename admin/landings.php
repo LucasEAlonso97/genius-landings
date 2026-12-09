@@ -6,15 +6,25 @@
 require_once 'api.php';
 
 $cliente  = $_GET['cliente'] ?? '';
-$landings = $cliente ? get_landings($cliente) : [];
-$leads_by_landing = []; // conteo de leads por landing
+$landings = [];
+$landings_error = null;
+$leads_error = null;
+$leads_by_landing = [];
 
-// TODO GL-F09: cargar conteo de leads por landing desde el Landing CRM
+if ($cliente) {
+    try {
+        $landings = get_landings($cliente);
+    } catch (RuntimeException $e) {
+        $landings_error = $e->getMessage();
+    }
 
-// Se realiza el conteo total de leads por landing id, de manera que se muestra dicha cifra en la tabla del panel de administracion de landings
-// de Genuis-Admin
-foreach ($landings as $l) {
-  $leads_by_landing[$l['id']] = count(get_leads($l['id']));
+    foreach ($landings as $l) {
+        try {
+            $leads_by_landing[$l['id']] = count(get_leads((int) $l['id']));
+        } catch (RuntimeException $e) {
+            $leads_error = $e->getMessage();
+        }
+    }
 }
 
 $mensaje = '';
@@ -82,10 +92,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="msg"><?= htmlspecialchars($mensaje) ?></div>
       <?php endif; ?>
 
-      <!-- TODO GL-B04: mostrar mensaje de error si la API no responde en lugar de tabla vacía -->
-      <?php if (empty($landings)): ?>
+      <?php if ($landings_error): ?>
         <div class="no-api-warning">
-          ⚠ No se obtuvieron landings desde la API. Verificá que el Landing CRM esté corriendo (puerto 3000) o que el cliente tenga landings registradas.
+          ⚠ <?= htmlspecialchars($landings_error) ?> Verificá que el Landing CRM esté corriendo (puerto 3000).
+        </div>
+      <?php elseif ($leads_error): ?>
+        <div class="no-api-warning">
+          ⚠ <?= htmlspecialchars($leads_error) ?> El conteo de leads no está disponible.
+        </div>
+      <?php elseif (empty($landings)): ?>
+        <div class="no-api-warning">
+          ⚠ No se encontraron landings registradas para este cliente.
         </div>
       <?php endif; ?>
 
@@ -100,8 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               <td><?= htmlspecialchars($l['template'] ?? '—') ?></td>
               <td><span class="badge badge-<?= htmlspecialchars($l['status'] ?? 'borrador') ?>"><?= htmlspecialchars($l['status'] ?? 'borrador') ?></span></td>
               <td>
-                <?= $leads_by_landing[$l['id']] ?? '—' ?>
-                <!-- TODO GL-F09: mostrar conteo real -->
+                <?= array_key_exists($l['id'], $leads_by_landing) ? $leads_by_landing[$l['id']] : 'Error' ?>
               </td>
               <td><a href="<?= LANDING_CRM_URL ?>/landings/<?= $l['id'] ?>/preview" target="_blank">Preview</a></td>
             </tr>

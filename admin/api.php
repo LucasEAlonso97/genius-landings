@@ -10,8 +10,16 @@ define('LANDING_CRM_URL',    'http://localhost:3000');
 function api_get(string $url): array {
     $context  = stream_context_create(['http' => ['timeout' => 3]]);
     $response = @file_get_contents($url, false, $context);
-    if ($response === false) return [];
-    return json_decode($response, true) ?? [];
+    if ($response === false) {
+        throw new RuntimeException('No se pudo conectar con el Landing CRM.');
+    }
+
+    $data = json_decode($response, true);
+    if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
+        throw new RuntimeException('El Landing CRM devolvió una respuesta inválida.');
+    }
+
+    return $data;
 }
 
 

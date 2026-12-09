@@ -9,8 +9,22 @@ $clientes = [
     ['id' => 3, 'nombre' => 'ModalAtam',   'carpeta' => 'modalatam'],
 ];
 
-$campaigns = get_campaigns();
-$landings  = get_landings();
+$campaigns = [];
+$landings = [];
+$campaigns_error = null;
+$landings_error = null;
+
+try {
+    $campaigns = get_campaigns();
+} catch (RuntimeException $e) {
+    $campaigns_error = $e->getMessage();
+}
+
+try {
+    $landings = get_landings();
+} catch (RuntimeException $e) {
+    $landings_error = $e->getMessage();
+}
 
 function count_landings_for(array $landings, string $client): int {
     return count(array_filter($landings, fn($l) => strcasecmp($l['client'] ?? '', $client) === 0));
@@ -56,8 +70,12 @@ function count_campaigns_for(array $campaigns, string $client): int {
     <div class="page-title">Clientes</div>
     <div class="page-sub">Seleccioná un cliente para gestionar sus landings.</div>
 
-    <?php if (empty($landings) && empty($campaigns)): ?>
-      <p style="margin-top:20px;color:#dc3545;">⚠ No se pudo conectar con las APIs. Verificá que Budget Manager (puerto 8080) y Landing CRM (puerto 3000) estén corriendo.</p>
+    <?php if ($campaigns_error || $landings_error): ?>
+      <p style="margin-top:20px;color:#dc3545;">
+        ⚠ No se pudieron consultar todos los datos:
+        <?= $campaigns_error ? 'Budget Manager (puerto 8080).' : '' ?>
+        <?= $landings_error ? 'Landing CRM (puerto 3000).' : '' ?>
+      </p>
     <?php endif; ?>
 
     <div class="admin-grid">
@@ -69,8 +87,8 @@ function count_campaigns_for(array $campaigns, string $client): int {
         <div class="admin-card">
           <h3><?= htmlspecialchars($c['nombre']) ?></h3>
           <div class="meta">
-            <?= $total_landings ?> landing<?= $total_landings !== 1 ? 's' : '' ?> ·
-            <?= $total_campaigns ?> campaña<?= $total_campaigns !== 1 ? 's' : '' ?>
+            <?= $landings_error ? '—' : $total_landings ?> landing<?= !$landings_error && $total_landings !== 1 ? 's' : '' ?> ·
+            <?= $campaigns_error ? '—' : $total_campaigns ?> campaña<?= !$campaigns_error && $total_campaigns !== 1 ? 's' : '' ?>
           </div>
           <a href="landings.php?cliente=<?= urlencode($c['nombre']) ?>" class="btn btn-primary">Gestionar landings</a>
           <a href="../<?= $c['carpeta'] ?>/index.html" class="btn btn-secondary">Ver panel</a>
