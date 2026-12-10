@@ -71,6 +71,8 @@ Si alguna de las dos APIs no está corriendo, el panel mostrará una advertencia
 
 El panel estático (`index.html`) sigue funcionando sin servidor — no se ve afectado.
 
+> Para levantar los cuatro servicios del ecosistema juntos, usá el script unificado `genius-dashboard/scripts/start-all.ps1`.
+
 ---
 
 ## Cómo ver el panel
