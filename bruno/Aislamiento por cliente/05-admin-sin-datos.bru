@@ -1,0 +1,27 @@
+meta {
+  name: Admin - Cliente sin datos (ModalAtam)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{adminHost}}/landings.php?cliente=ModalAtam
+  body: none
+  auth: none
+}
+
+params:query {
+  cliente: ModalAtam
+}
+
+tests {
+  test("200 y mensaje de sin landings", function() {
+    const html = res.getBody();
+    expect(res.getStatus()).to.equal(200);
+    expect(html).to.include("No se encontraron landings");
+    expect(html).to.not.include("Hot Sale 2026 - SuenoSimple");
+    expect(html).to.not.include("Lanzamiento Economica Pro 2026");
+    expect(html).to.not.include("Captacion leads - Newsletter SuenoSimple");
+    expect(html).to.not.include("Black Friday 2026 - TechStore");
+  });
+}

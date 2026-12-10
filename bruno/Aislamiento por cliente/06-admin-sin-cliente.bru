@@ -1,0 +1,27 @@
+meta {
+  name: Admin - Sin cliente
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{adminHost}}/landings.php?cliente=
+  body: none
+  auth: none
+}
+
+params:query {
+  cliente: 
+}
+
+tests {
+  test("200, mensaje de cliente faltante y ninguna landing", function() {
+    const html = res.getBody();
+    expect(res.getStatus()).to.equal(200);
+    expect(html).to.include("No se indic");
+    expect(html).to.not.include("Hot Sale 2026 - SuenoSimple");
+    expect(html).to.not.include("Lanzamiento Economica Pro 2026");
+    expect(html).to.not.include("Captacion leads - Newsletter SuenoSimple");
+    expect(html).to.not.include("Black Friday 2026 - TechStore");
+  });
+}
