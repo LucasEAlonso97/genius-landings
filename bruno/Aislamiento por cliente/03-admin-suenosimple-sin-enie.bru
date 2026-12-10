@@ -1,0 +1,26 @@
+meta {
+  name: Admin - SuenoSimple (sin ñ)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{adminHost}}/landings.php?cliente=SuenoSimple
+  body: none
+  auth: none
+}
+
+params:query {
+  cliente: SuenoSimple
+}
+
+tests {
+  test("200, muestra las landings de SuenoSimple y ninguna de TechStore", function() {
+    const html = res.getBody();
+    expect(res.getStatus()).to.equal(200);
+    expect(html).to.include("Hot Sale 2026 - SuenoSimple");
+    expect(html).to.include("Lanzamiento Economica Pro 2026");
+    expect(html).to.include("Captacion leads - Newsletter SuenoSimple");
+    expect(html).to.not.include("Black Friday 2026 - TechStore");
+  });
+}
