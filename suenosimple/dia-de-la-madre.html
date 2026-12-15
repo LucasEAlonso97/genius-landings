@@ -177,6 +177,7 @@
     background: var(--accent-soft, #fbe9ef);
     border: 1px dashed var(--accent, #c2456b);
     border-radius: 10px;
+    margin-bottom: 10px;
   }
 
   .copy-box code {
@@ -185,7 +186,6 @@
     font-weight: 700;
     letter-spacing: 0.08em;
     color: var(--ink, #2a2230);
-    margin-bottom: 5px;
   }
 
   .btn-copy {
@@ -224,10 +224,14 @@
   }
 
   .success-box p.tyc {
-    font-size: 7px;
-    font-weight: 300;
+    font-size: 10px;
+    font-weight: 400;
     color: #6b6275;
     line-height: 1.1;
+  }
+
+  .success-box h5.tycHeader {
+    margin-bottom: 5px;
   }
 
   .loading-box {
@@ -339,7 +343,7 @@
             <h3>Recibimos tus datos</h3>
             <div class="discount-box" id="discount-box">
               <h3>¡FELICIDADES! Por haberte registrado te obsequiamos un regalo</h3>
-              <h5> Usa este codigo en tu siguiente compra para obtener un 10% de descuento</h5>
+              <h5> Usa este código en tu siguiente compra para obtener un 10% de descuento.</h5>
               <div class="copy-box">
                     <p id="discount-code"></p>
                     <button type="button" class="btn-copy" id="btn-copy" aria-label="Copiar código">
@@ -353,19 +357,19 @@
                       </svg>
                     </button>
               </div>
-              <h5 id="success-text">Terminos y condiciones</h5>
-              <p class="tyc">*Valido para una sola persona y por compra</p>
+              <h5 id="success-text" class="tycHeader">Términos y condiciones</h5>
+              <p class="tyc">*Válido para una sola persona y por compra</p>
               <p class="tyc">*El descuento es personal e intransferible.</p>
               <p class="tyc">*No acumulable con otras promociones, cupones de descuento vigentes ni productos en liquidación</p>
               <p class="tyc">*No aplica sobre costos de envío</p>
             </div>
             <div class="discount-error-server" id="discount-error-server">
               <h3> NO SE PUDO GENERAR EL CODIGO DE DESCUENTO </h3>
-              <h5> ¡Lo sentimos! No pudimos generar el codigo, intentelo nuevamente recargando la pagina</h5>
+              <h5> ¡Lo sentimos! No pudimos generar el código, inténtelo nuevamente recargando la página</h5>
             </div>
             <div class="discount-error-email-name" id="discount-error-email-name">
               <h3> NO SE PUDO GENERAR EL CODIGO DE DESCUENTO </h3>
-              <h5> ¡Lo sentimos! Recuerde que solo generamos un codigo de descuento por persona</h5>
+              <h5> ¡Lo sentimos! Recuerde que solo generamos un código de descuento por persona</h5>
             </div>
           </div>
         </aside>
