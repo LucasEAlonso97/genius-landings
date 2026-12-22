@@ -50,7 +50,7 @@
   .ph{ display:grid; place-items:center; text-align:center; color:var(--ink-dim); font-size:13px; background:repeating-linear-gradient(45deg,#f3e8ea,#f3e8ea 10px,#f8eff1 10px,#f8eff1 20px); border:1px dashed #d8c3c8; border-radius:var(--radius); padding:12px; }
   .ph-hero{ aspect-ratio:16/10; margin-top:22px; }
 
-  .card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:24px; box-shadow:0 1px 2px rgba(42,34,48,.04), 0 12px 28px -18px rgba(42,34,48,.18); }
+  .card{ position: relative;overflow:hidden; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:24px; box-shadow:0 1px 2px rgba(42,34,48,.04), 0 12px 28px -18px rgba(42,34,48,.18); }
   .card h2{ font-size:20px; margin-bottom:4px; }
   .card .sub{ color:var(--ink-dim); font-size:14.5px; margin-bottom:18px; }
 
@@ -153,9 +153,111 @@
   #dbg h4:first-child{ margin-top:0; }
   #dbg pre{ white-space:pre-wrap; word-break:break-word; }
 
+
+  .discount-box{
+    margin-bottom:12px;
+  }
+
+  .discount-box h3{
+    color: rgb(87, 148, 150);
+    font-size: medium;
+  }
+
+  .discount-error-server,.discount-error-email-name h3{
+    color: #b3261e;
+  }
+
+  .copy-box{
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 6px;
+    padding: 8px 12px;
+    background: var(--accent-soft, #fbe9ef);
+    border: 1px dashed var(--accent, #c2456b);
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+
+  .copy-box code {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink, #2a2230);
+  }
+
+  .btn-copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid var(--line, #eadfe0);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--ink, #2a2230);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .btn-copy svg {
+    width: 10px;
+    height: 10px;
+  }
+
+  .btn-copy:hover {
+    border-color: var(--accent, #c2456b);
+    color: var(--accent, #c2456b);
+  }
+
+  .btn-copy.copied {
+    border-color: var(--ok, #1f7a4d);
+    color: var(--ok, #1f7a4d);  
+  }
+
   [hidden]{ display:none !important; }
 
-  @media (max-width:820px){
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .success-box p.tyc {
+    font-size: 10px;
+    font-weight: 400;
+    color: #6b6275;
+    line-height: 1.1;
+  }
+
+  .success-box h5.tycHeader {
+    margin-bottom: 5px;
+  }
+
+  .loading-box {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(2px);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .spinner-lg {
+    width: 36px;
+    height: 36px;
+    color: var(--accent);
+    animation: spin 0.75s linear infinite;
+  }
+
+  @media (max-width:390px){
     nav.main{ display:none; }
     .hero-grid,.product{ grid-template-columns:1fr; }
     .strip-in,.steps,.reviews{ grid-template-columns:1fr; }
@@ -229,11 +331,46 @@
             <button class="btn btn-primary btn-block" type="submit" id="btn-enviar">Enviar mis datos</button>
             <p class="legal">Usamos tus datos solo para enviarte esta promoción. [Texto legal de relleno]</p>
           </form>
-
+          <!--Mensaje de confirmacion de registro del lead-->
+          <div class="loading-box" id="loading-box" hidden role="status" aria-live="polite">
+            <svg class="spinner-lg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.25"></circle>
+            <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+            </svg>
+          </div>
           <div class="success-box" id="success-box" role="status" aria-live="polite">
             <div class="tick" aria-hidden="true">✓</div>
             <h3>Recibimos tus datos</h3>
-            <p id="success-text">Gracias. Te vamos a contactar con la oferta.</p>
+            <div class="discount-box" id="discount-box">
+              <h3>¡FELICIDADES! Por haberte registrado te obsequiamos un regalo</h3>
+              <h5> Usa este código en tu siguiente compra para obtener un 10% de descuento.</h5>
+              <div class="copy-box">
+                    <p id="discount-code"></p>
+                    <button type="button" class="btn-copy" id="btn-copy" aria-label="Copiar código">
+                      <svg class="icon-copy" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                      </svg>
+                      <!-- Icono check (oculto hasta copiar) -->
+                      <svg class="icon-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                      </svg>
+                    </button>
+              </div>
+              <h5 id="success-text" class="tycHeader">Términos y condiciones</h5>
+              <p class="tyc">*Válido para una sola persona y por compra</p>
+              <p class="tyc">*El descuento es personal e intransferible.</p>
+              <p class="tyc">*No acumulable con otras promociones, cupones de descuento vigentes ni productos en liquidación</p>
+              <p class="tyc">*No aplica sobre costos de envío</p>
+            </div>
+            <div class="discount-error-server" id="discount-error-server">
+              <h3> NO SE PUDO GENERAR EL CODIGO DE DESCUENTO </h3>
+              <h5> ¡Lo sentimos! No pudimos generar el código, inténtelo nuevamente recargando la página</h5>
+            </div>
+            <div class="discount-error-email-name" id="discount-error-email-name">
+              <h3> NO SE PUDO GENERAR EL CODIGO DE DESCUENTO </h3>
+              <h5> ¡Lo sentimos! Recuerde que solo generamos un código de descuento por persona</h5>
+            </div>
           </div>
         </aside>
       </div>
@@ -390,18 +527,44 @@
     ]
   };
 
+  var btnCopy = document.getElementById('btn-copy');
+  var codeDiscount = document.getElementById('discount-code');
+
+  btnCopy.addEventListener('click', function () {
+  var text = codeDiscount.textContent.trim();
+  navigator.clipboard.writeText(text).then(function () {
+    var iconCopy = btnCopy.querySelector('.icon-copy');
+    var iconCheck = btnCopy.querySelector('.icon-check');
+
+    iconCopy.hidden = true;
+    iconCheck.hidden = false;
+    btnCopy.classList.add('copied');
+
+    setTimeout(function () {
+      iconCopy.hidden = false;
+      iconCheck.hidden = true;
+      btnCopy.classList.remove('copied');
+    }, 1800);
+  });
+});
+
   var params = new URLSearchParams(location.search);
   var DEMO = params.get('demo') === '1';
   var DEBUG = params.get('debug') === '1';
 
   var $ = function(s, r){ return (r||document).querySelector(s); };
   var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var loading = $('#loading-box');
   var form = $('#lead-form'), statusEl = $('#form-status'), btn = $('#btn-enviar');
   var viewLanding = $('#view-landing'), viewCompra = $('#view-compra');
   var sending = false, formStarted = false;
   var lastRequest = null;
   var money = new Intl.NumberFormat('es-AR', { maximumFractionDigits:0 });
   var selected = CONFIG.SIZES[1];
+  var discbox=$('#discount-box');
+  var discerrorserver = $('#discount-error-server');
+  var discerroruser=$('#discount-error-email-name');
+  var discountCode = $('#discount-code');
 
   ['#btn-volver-sitio','#btn-volver-sitio-2','#btn-volver-sitio-3'].forEach(function(sel){
     var a = $(sel); if(a){ a.setAttribute('href', CONFIG.SITE_URL); a.addEventListener('click', function(){ track('back_to_site'); }); }
@@ -503,10 +666,26 @@
   function showStatus(kind, text){ statusEl.className = 'status show ' + kind; statusEl.textContent = text; }
   function clearStatus(){ statusEl.className = 'status'; statusEl.textContent = ''; }
 
+  var MOCK_ERR = Number(params.get('mockErr')) || 0; // VARIABLE DE SIMULACION DE ERRORES 409,500,400
+
   // ---------- envío a Landing CRM ----------
   function postLead(payload){
+    
     var url = CONFIG.CRM_API + CONFIG.LEADS_PATH;
     lastRequest = { url:url, payload:payload, demo:DEMO, at:new Date().toISOString(), result:'enviando' };
+
+    //CODIGO PARA SIMULAR ERRORES
+    if (MOCK_ERR) {
+    return new Promise(function(_, reject) {
+      setTimeout(function() {
+        lastRequest.result = 'simulado HTTP ' + MOCK_ERR;
+        var e = new Error('HTTP ' + MOCK_ERR); // generamos el error
+        e.status = MOCK_ERR; // colocamos el estado del error a simular
+        reject(e); // generamos el reject del error para que entre al catch en el fetch
+      }, 350);
+    });
+  }
+
     if(DEMO){
       return new Promise(function(res){ setTimeout(function(){ lastRequest.result = 'simulado ok'; res({ ok:true, demo:true }); }, 450); });
     }
@@ -521,7 +700,14 @@
       clearTimeout(t);
       lastRequest.result = 'HTTP ' + r.status;
       if(!r.ok){ var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
-      return { ok:true };
+      //return { ok:true };
+      return r.text().then(function(raw){
+      var data = null;
+      if(raw){
+        try{ data = JSON.parse(raw); }catch(err){ data = raw; }
+      }
+      return { ok: true, status: r.status, data: data };
+    });
     }).catch(function(e){
       clearTimeout(t);
       if(!lastRequest.result || lastRequest.result === 'enviando') lastRequest.result = e.name + ': ' + e.message;
@@ -545,19 +731,51 @@
       phone: form.elements.phone.value.replace(/[^\d+]/g,''),
       message: form.elements.message.value.trim()
     };
-    sending = true; btn.disabled = true; btn.textContent = 'Enviando...';
-    postLead(payload).then(function(){
-      track('lead_submitted', { email:payload.email, demo:DEMO });
+    sending = true; 
+    btn.disabled = true; 
+    btn.textContent = 'Enviando...';
+    loading.hidden = false;
+    discbox.hidden = true;
+    discerrorserver.hidden=true;
+    discerroruser.hidden=true;
+    
+    postLead(payload).then(function(res){
+      let data = res.data;
+      loading.hidden = true;
       form.hidden = true;
-      $('#success-text').textContent = 'Gracias, ' + payload.name.split(/\s+/)[0] + '. Te vamos a contactar con la oferta.';
       $('#success-box').classList.add('show');
+      if(data && data.discountCode){
+        discbox.hidden = false;
+      //$('#success-text').textContent = 'Gracias, ' + payload.name.split(/\s+/)[0] + '. Te vamos a contactar con la oferta.';
+        discountCode.textContent = data.discountCode;
+        track('lead_submitted', { 
+        email:payload.email, demo:DEMO 
+      });
+      } else {
+        discbox.hidden = true;
+        discerrorserver.hidden = false;
+        track('lead_failed', { reason:'No se genero el codigo de descuento' });
+      }
+      
     }).catch(function(e){
+      loading.hidden = true;
+      form.hidden = true;
+      $('#success-box').classList.add('show');
+      var status = e && e.status;
+      /*
       var detail = e.name === 'AbortError' ? 'El servidor tardó demasiado en responder.' :
         (e.status ? 'El servidor respondió con un error (' + e.status + ').' : 'No se pudo conectar con Landing CRM.');
-      showStatus('err', 'No pudimos registrar tus datos. ' + detail + ' Probá de nuevo en unos instantes.');
+      */
+        //showStatus('err', 'No pudimos registrar tus datos. ' + detail + ' Probá de nuevo en unos instantes.');
+      if(status === 409){
+        discerroruser.hidden = false;
+      } else if (status === 500){
+        discerrorserver.hidden = false;
+      }  
       track('lead_failed', { reason:e.name + ':' + (e.status || e.message) });
     }).then(function(){
       sending = false; btn.disabled = false; btn.textContent = 'Enviar mis datos';
+      loading.hidden=true;
       renderDebug();
     });
   });
@@ -624,6 +842,4 @@
   renderDebug();
 })();
 </script>
-
-
 </body></html>
