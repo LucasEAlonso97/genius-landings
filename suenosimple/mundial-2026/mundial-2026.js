@@ -51,16 +51,91 @@ document.addEventListener('DOMContentLoaded', () => {
   const feedbackEl = document.getElementById('formFeedback');
   const submitBtn = document.getElementById('submitBtn');
 
-  
+  const nombreInput = document.getElementById('nombre');
+  const emailInput = document.getElementById('email');
+  const whatsappInput = document.getElementById('whatsapp');
+
+  const errorNombre = document.getElementById('error-nombre');
+  const errorEmail = document.getElementById('error-email');
+  const errorWhatsapp = document.getElementById('error-whatsapp');
+
   const LANDING_ID = 5;
+
+  function clearErrors() {
+    [
+      [nombreInput, errorNombre],
+      [emailInput, errorEmail],
+      [whatsappInput, errorWhatsapp]
+    ].forEach(([input, errEl]) => {
+      input.classList.remove('invalid');
+      input.setAttribute('aria-invalid', 'false');
+      errEl.textContent = '';
+    });
+    feedbackEl.textContent = '';
+    feedbackEl.className = 'form-feedback';
+  }
+
+  function setFieldError(input, errEl, message) {
+    input.classList.add('invalid');
+    input.setAttribute('aria-invalid', 'true');
+    errEl.textContent = message;
+  }
+
+  function validateFields() {
+    let valid = true;
+    const nombre = nombreInput.value.trim();
+    const email = emailInput.value.trim().toLowerCase();
+    const whatsapp = whatsappInput.value.trim();
+
+    if (!nombre) {
+      setFieldError(nombreInput, errorNombre, 'Ingresá tu nombre y apellido.');
+      valid = false;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email) {
+      setFieldError(emailInput, errorEmail, 'Ingresá tu correo electrónico.');
+      valid = false;
+    } else if (!emailRegex.test(email)) {
+      setFieldError(emailInput, errorEmail, 'Ingresá un correo electrónico válido.');
+      valid = false;
+    }
+
+    if (!whatsapp) {
+      setFieldError(whatsappInput, errorWhatsapp, 'Ingresá tu número de WhatsApp.');
+      valid = false;
+    }
+
+    return valid;
+  }
+
+  // Limpiar el error ni bien el usuario empieza a corregir
+  [
+    [nombreInput, errorNombre],
+    [emailInput, errorEmail],
+    [whatsappInput, errorWhatsapp]
+  ].forEach(([input, errEl]) => {
+    input.addEventListener('input', () => {
+      input.classList.remove('invalid');
+      input.setAttribute('aria-invalid', 'false');
+      errEl.textContent = '';
+    });
+  });
 
   if (leadForm) {
     leadForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      clearErrors();
 
-      const nombre = document.getElementById('nombre').value.trim();
-      const email = document.getElementById('email').value.trim();
-      const whatsapp = document.getElementById('whatsapp').value.trim();
+      if (!validateFields()) {
+        feedbackEl.textContent = 'Revisá los campos marcados antes de enviar.';
+        feedbackEl.classList.add('error');
+        return;
+      }
+
+      const nombre = nombreInput.value.trim();
+      const email = emailInput.value.trim().toLowerCase();
+      const whatsapp = whatsappInput.value.trim();
 
       feedbackEl.textContent = 'Enviando solicitud...';
       feedbackEl.className = 'form-feedback';
@@ -78,13 +153,37 @@ document.addEventListener('DOMContentLoaded', () => {
           })
         });
 
+        const data = await response.json().catch(() => null);
+
+        if (response.status === 400) {
+          const msg = (data && (data.error || data.message)) || 'Revisá los datos ingresados.';
+          const lower = msg.toLowerCase();
+
+          if (lower.includes('nombre')) {
+            setFieldError(nombreInput, errorNombre, msg);
+          } else if (lower.includes('correo') || lower.includes('email')) {
+            setFieldError(emailInput, errorEmail, msg);
+          } else if (lower.includes('tel') || lower.includes('whatsapp')) {
+            setFieldError(whatsappInput, errorWhatsapp, msg);
+          }
+
+          feedbackEl.textContent = msg;
+          feedbackEl.classList.add('error');
+          return;
+        }
+
         if (!response.ok) {
           throw new Error(`Error HTTP: ${response.status}`);
         }
 
-        feedbackEl.textContent = '¡Listo! Ya reservamos tu descuento del Match Sale. Te contactamos a la brevedad.';
+        if (response.status === 200) {
+          feedbackEl.textContent = `Ya estabas registrado, tu código sigue siendo ${data.discountCode}`;
+        } else {
+          feedbackEl.textContent = `¡Listo! Ya reservamos tu descuento del Match Sale. Tu código es ${data.discountCode}. Te contactamos a la brevedad.`;
+          leadForm.reset();
+        }
+
         feedbackEl.classList.add('ok');
-        leadForm.reset();
       } catch (error) {
         feedbackEl.textContent = 'No pudimos conectar con el servidor. Verificá que Landing CRM esté encendido en el puerto 3000.';
         feedbackEl.classList.add('error');
@@ -93,4 +192,4 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
-});
+  })

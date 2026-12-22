@@ -114,25 +114,28 @@
             <p id="selectedSummary">Medida seleccionada: <strong>1 plaza</strong> ($ 130.000)</p>
           </div>
 
-          <form id="leadForm" class="lead-form">
-            <div class="form-row">
-              <div class="form-group">
-                <label for="nombre">Nombre y apellido</label>
-                <input type="text" id="nombre" name="nombre" placeholder="Ej: Analía Pérez" required />
-              </div>
-              <div class="form-group">
-                <label for="email">Correo electrónico</label>
-                <input type="email" id="email" name="email" placeholder="analia@ejemplo.com" required />
-              </div>
-              <div class="form-group">
-                <label for="whatsapp">WhatsApp</label>
-                <input type="tel" id="whatsapp" name="whatsapp" placeholder="11 2345 6789" required />
-              </div>
-            </div>
+          <form id="leadForm" class="lead-form" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="nombre">Nombre y apellido</label>
+            <input type="text" id="nombre" name="nombre" placeholder="Ej: Analía Pérez" required />
+            <span class="field-error" id="error-nombre" aria-live="polite"></span>
+          </div>
+          <div class="form-group">
+            <label for="email">Correo electrónico</label>
+            <input type="email" id="email" name="email" placeholder="analia@ejemplo.com" required />
+            <span class="field-error" id="error-email" aria-live="polite"></span>
+          </div>
+          <div class="form-group">
+            <label for="whatsapp">WhatsApp</label>
+            <input type="tel" id="whatsapp" name="whatsapp" placeholder="11 2345 6789" required />
+            <span class="field-error" id="error-whatsapp" aria-live="polite"></span>
+          </div>
+        </div>
 
-            <button type="submit" id="submitBtn" class="btn-primary">Quiero mi descuento mundial</button>
-            <p id="formFeedback" class="form-feedback" aria-live="polite"></p>
-          </form>
+        <button type="submit" id="submitBtn" class="btn-primary">Quiero mi descuento mundial</button>
+        <p id="formFeedback" class="form-feedback" aria-live="polite"></p>
+      </form>
         </div>
       </div>
     </section>
