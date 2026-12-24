@@ -206,6 +206,25 @@ document.addEventListener('DOMContentLoaded', () => {
           })
         });
 
+        const data = await response.json().catch(() => null);
+
+        if (response.status === 400) {
+          const msg = (data && (data.error || data.message)) || 'Revisá los datos ingresados.';
+          const lower = msg.toLowerCase();
+
+          if (lower.includes('nombre')) {
+            setFieldError(nombreInput, errorNombre, msg);
+          } else if (lower.includes('correo') || lower.includes('email')) {
+            setFieldError(emailInput, errorEmail, msg);
+          } else if (lower.includes('tel') || lower.includes('whatsapp')) {
+            setFieldError(whatsappInput, errorWhatsapp, msg);
+          }
+
+          feedbackEl.textContent = msg;
+          feedbackEl.classList.add('error');
+          return;
+        }
+
         if (!response.ok) {
           //throw new Error(`Error HTTP: ${response.status}`);
           trackEvent("form_validation_error", {
@@ -238,4 +257,4 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
-});
+  })
